@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>RTMCOC</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, sans-serif;
+      background: #08101f;
+      color: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #08101f; }
+    body { display: flex; justify-content: center; }
+    .app-shell { width: min(100%, 520px); min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, #0c1424, #0f172b); }
+    header { padding: 18px 18px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid rgba(148, 163, 184, 0.12); position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+    select, textarea, button { font: inherit; }
+    select { width: 100%; border-radius: 18px; border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(15, 23, 42, 0.95); color: white; padding: 12px 14px; }
+    .content { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .status { color: #94a3b8; font-size: 0.95rem; }
+    .section-title { margin: 0; font-size: 0.95rem; color: #cbd5e1; }
+    .contact-list { display: grid; gap: 10px; }
+    .contact-list button { width: 100%; border: none; border-radius: 18px; padding: 14px; background: rgba(15, 23, 42, 0.9); color: white; text-align: left; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+    .contact-list button:hover { transform: translateY(-1px); }
+    .contact-list button.active { background: #1f2937; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); }
+    .chat-panel { display: flex; flex-direction: column; gap: 12px; }
+    .chat-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .messages { flex: 1; min-height: 300px; overflow-y: auto; background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .message { max-width: 82%; padding: 14px 16px; border-radius: 22px; line-height: 1.4; word-break: break-word; box-shadow: 0 10px 20px rgba(15, 23, 42, 0.18); }
+    .message.mine { margin-left: auto; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+    .message.other { margin-right: auto; background: rgba(148, 163, 184, 0.16); color: #e2e8f0; }
+    .message.notice { margin: 0 auto; background: rgba(71, 85, 105, 0.9); color: #cbd5e1; }
+    .input-row { display: grid; gap: 10px; }
+    textarea { width: 100%; min-height: 96px; border-radius: 22px; border: 1px solid rgba(148, 163, 184, 0.18); background: rgba(15, 23, 42, 0.96); color: white; padding: 16px; resize: vertical; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .primary-btn, .secondary-btn { border: none; border-radius: 18px; cursor: pointer; padding: 14px 18px; font-weight: 600; }
+    .primary-btn { background: #2563eb; color: white; flex: 1; }
+    .secondary-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; }
+    .notify-overlay { position: fixed; inset: 0; background: rgba(8, 16, 31, 0.95); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 30; }
+    .notify-card { width: min(100%, 420px); background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 28px; padding: 24px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+    .notify-card h2 { margin: 0 0 12px; font-size: 1.3rem; }
+    .notify-card p { color: #cbd5e1; line-height: 1.6; margin: 0 0 20px; }
+    .notify-card button { width: 100%; }
+    .hidden { display: none !important; }
+    @media (max-width: 520px) {
+      .app-shell { min-height: 100vh; }
+      header { flex-direction: column; align-items: stretch; }
+      .toolbar { width: 100%; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div>
+        <h1>RTMCOC</h1>
+        <div class="status" id="pushStatus">Push status: not subscribed</div>
+      </div>
+      <div class="header-actions">
+        <div class="toolbar">
+          <label for="currentUser">Current user</label>
+          <select id="currentUser"></select>
+        </div>
+        <button id="installBtn" class="secondary-btn" style="display:none;">Install app</button>
+      </div>
+    </header>
+    <main class="content">
+      <section>
+        <p class="section-title">Contacts</p>
+        <div class="contact-list" id="contactList"></div>
+      </section>
+      <section class="chat-panel">
+        <div class="chat-header">
+          <div>
+            <p class="section-title" id="chatTitle">Select a contact to start chat</p>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="input-row">
+          <textarea id="messageInput" placeholder="Write a message..."></textarea>
+          <div class="actions">
+            <button id="sendBtn" class="primary-btn">Send message</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="notifyOverlay" class="notify-overlay hidden">
+    <div class="notify-card">
+      <h2>Enable notifications</h2>
+      <p>Push notifications are required to use RTMCOC. Please allow notifications and refresh the page if needed.</p>
+      <button id="enableNotifications" class="primary-btn">Enable notifications</button>
+    </div>
+  </div>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

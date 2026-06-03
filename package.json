@@ -1,0 +1,14 @@
+{
+  "name": "rtmcoc",
+  "version": "1.0.0",
+  "description": "Simple realtime contact notifications with web push and reply actions.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.4",
+    "socket.io": "^4.7.2",
+    "web-push": "^3.5.0"
+  }
+}
